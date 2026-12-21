@@ -1,0 +1,14 @@
+# Source documents and private research inputs are archived locally.
+/sources/
+/unusedSources/
+/unusedSources.csv
+/sourceCoverage.csv
+
+.DS_Store
+
+# Private tools for building the three standalone fee pages.
+/.fee-explorers/
+BuildFeeExplorers.R
+FeeExplorer.R
+FeeExplorer.js
+FeeExplorer.css
