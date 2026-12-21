@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Historical broker commissions · Handelsmeisterei</title>
+<meta name="description" content="Look up historical commissions for 643 futures instruments. Compare the original quotes and see how we estimated fees when records were missing.">
+<style>
+:root {
+  --ink: #271f38;
+  --accent: #57348d;
+  --muted: #585467;
+  --line: #dedbe6;
+  --chart: #654298;
+  --paper: #fcfbf9;
+  --serif: Georgia, "Times New Roman", serif;
+}
+* { box-sizing: border-box }
+body { margin: 0; color: var(--ink); background: var(--paper); font: 1rem/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+.wrap { width: min(69rem, 90%); margin-inline: auto }
+a { color: var(--accent); text-underline-offset: .2em; text-decoration-thickness: .075em }
+a:focus-visible { outline: 3px solid var(--accent); outline-offset: 5px }
+a:hover { color: #381660 }
+svg { display: block; max-width: 100% }
+header, footer, nav, .brand, .go, .eyebrow, .chart-label, .section-title, .meta { display:flex; align-items:center }
+header, footer, .chart-label, .section-title, .meta { justify-content: space-between }
+header { padding: 1.25rem 0; border-bottom: 1px solid var(--line); gap: 1rem }
+.brand { gap: .55rem; font-size: 1.12rem; font-weight: 650; letter-spacing: -.025em }
+nav { gap: 1.65rem; font-size: .92rem }
+nav a, .chart a, .stage { text-decoration: none }
+nav a:hover, .chart a:hover, .stage:hover .go { text-decoration: underline }
+nav a { display: inline-flex; gap: .35em; align-items: center }
+.external { width: .9em; height: .9em; flex: none }
+.intro { display: grid; grid-template-columns: 1.03fr 1fr; gap: clamp(2rem, 6vw, 5rem); align-items: center; padding: clamp(2rem, 4vw, 3.5rem) 0 }
+.eyebrow, .meta { font-size: .78rem; font-weight: 600; letter-spacing: .085em; text-transform: uppercase; color: var(--accent) }
+.eyebrow { gap: .75rem }
+.eyebrow::before { content: ""; height: 2px; width: 2rem; background: currentColor }
+h1, h2, h3, p, figure { margin: 0 }
+h1, h2, h3 { font-family: var(--serif); font-weight: 400 }
+h1 { margin: 1rem 0 1.15rem; font-size: clamp(2.7rem, 5.1vw, 4.15rem); letter-spacing: -.045em; line-height: 1.02; text-wrap: balance }
+.lede { max-width: 29rem; color: var(--muted); font-size: 1.13rem; line-height: 1.55 }
+.chart { background: #f3f0f8; padding: 1.35rem 1.65rem 1.2rem; border-radius: .5rem; color: var(--ink) }
+.chart-label { gap: 1em; flex-wrap: wrap }
+.chart-label strong { font-weight: 650; font-size: 1.08rem }
+.chart-label span, .unit { font-size: .9rem; color: var(--muted) }
+.plot { width: 100%; margin: .55rem 0 .65rem; font-variant-numeric: tabular-nums }
+.chart a, .go { font-size: .94rem; font-weight: 600; display: inline-flex; align-items: center; gap: .65rem }
+.arrow { width: 1.2em; height: 1.2em }
+.section-title { margin-bottom: 1.25rem; gap: 1rem; flex-wrap: wrap }
+h2 { font-size: 1.95rem; line-height: 1.1; letter-spacing: -.025em }
+.section-title p { font-size: .91rem; color: var(--muted) }
+.stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem }
+.stage { display: flex; flex-direction: column; padding: 1.4rem 1.55rem 1.3rem; background: white; border: 1px solid var(--line); border-top: 3px solid var(--stage); border-radius: .3rem; color: var(--ink) }
+.stage:hover, .stage:focus-visible { background: var(--wash); border-color: var(--stage) }
+.raw { --stage: #815323; --wash: #fffaf3 }
+.clean { --stage: #246958; --wash: #f5fbf9 }
+.rebuilt { --stage: var(--accent); --wash: #faf8fe }
+.meta { color: var(--stage); letter-spacing: .055em; font-variant-numeric: tabular-nums }
+.meta svg { width: 2rem; height: 2rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
+h3 { font-size: clamp(1.7rem, 2.5vw, 2rem); margin: 1.1rem 0 .55rem; letter-spacing: -.03em; line-height: 1.15 }
+.stage p { color: var(--muted); margin: 0 0 1.4rem; line-height: 1.48 }
+.go { margin-top: auto; color: var(--stage) }
+footer { margin-top: 2.5rem; padding: 1.4rem 0 2.3rem; border-top: 1px solid var(--line); font-size: .92rem; color: var(--muted); flex-wrap: wrap; gap: .8rem 2rem }
+footer > a { display: inline-flex; align-items: center; gap: .45rem }
+@media(max-width: 56rem) {
+  .intro { gap: 1.5rem }
+  .chart, .stage { padding: 1.15rem }
+  .stages { gap: .75rem }
+  .lede { font-size: 1rem }
+  .meta { font-size: .69rem }
+  .go .name { display: none }
+}
+@media(max-width: 47rem) {
+  .wrap { width: min(36rem, 90%) }
+  header { padding-block: 1rem; flex-wrap: wrap; gap: .8rem 1.35rem }
+  nav { gap: 1.1rem; font-size: .87rem; flex-wrap: wrap }
+  main { display: flex; flex-direction: column }
+  .intro { display: contents }
+  .intro-text { padding: 2rem 0 1.75rem }
+  h1 { font-size: clamp(2.2rem, 10.1vw, 3.45rem); margin-block: .8rem }
+  h2 { font-size: 1.6rem }
+  h3 { margin-top: .8rem }
+  .section-title { gap: .3rem; margin-bottom: 1rem }
+  .stages { grid-template-columns: 1fr; gap: 1rem }
+  .meta { font-size: .76rem }
+  .go .name { display: inline }
+  .stage { padding: 1.2rem 1.3rem }
+  .stage p { margin-bottom: 1rem }
+  .chart { order: 3; margin-top: 1.5rem }
+  .chart-label { gap: .4rem }
+  footer { margin-top: 1.75rem }
+}
+@media(max-width: 26rem) {
+  nav { width: 100%; justify-content: space-between; gap: .75rem }
+  nav .external { display: none }
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="arrow" viewBox="0 0 20 20"><path d="M2 10H17M11 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="external" viewBox="0 0 16 16"><path d="M3 13 13 3M4 3h9v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<div class="wrap">
+<header>
+  <div class="brand"><svg aria-hidden="true" width="29" height="29" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#57348d"/><path d="m9 8 8 8-8 8m7 0h8" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>Handelsmeisterei</div>
+  <nav aria-label="Project resources">
+    <a href="https://www.handelsmeisterei.de/papers/08-broker-commissions/" aria-label="Paper — The Archaeology of Broker Commissions">Paper<svg class="external" aria-hidden="true"><use href="#external"/></svg></a>
+    <a href="https://github.com/handelsmeisterei/broker-commission-history#readme">Reader’s guide<svg class="external" aria-hidden="true"><use href="#external"/></svg></a>
+    <a href="https://github.com/handelsmeisterei/broker-commission-history/blob/main/Methods.md">Methods<svg class="external" aria-hidden="true"><use href="#external"/></svg></a>
+    <a href="https://github.com/handelsmeisterei/broker-commission-history">GitHub<svg class="external" aria-hidden="true"><use href="#external"/></svg></a>
+  </nav>
+</header>
+<main>
+  <div class="intro">
+    <div class="intro-text">
+      <div class="eyebrow">Futures research</div>
+      <h1>Historical broker commissions</h1>
+      <p class="lede">What would you have paid to trade DAX futures in 1999? Look up historical commissions for 643 futures instruments and see how we filled gaps in the records.</p>
+    </div>
+    <figure class="chart">
+      <figcaption><div class="chart-label"><strong>DAX futures</strong><span>1999–2002</span></div>
+        <div class="unit">Estimated commission for buying or selling one contract</div></figcaption>
+      <svg class="plot" viewBox="0 0 460 185" role="img" aria-labelledby="dax-title dax-desc">
+        <title id="dax-title">The estimated DAX commission fell from €7.90 to €2.00 per side.</title>
+        <desc id="dax-desc">We estimate that buying one contract cost €7.90 in commissions in January 1999. The fee fell to €6.90 in August 2000, €3.90 in December 2000, €2.70 in April 2002 and €2.00 in June 2002.</desc>
+        <defs><linearGradient id="tint" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stop-color="#7956ae" stop-opacity=".18"/><stop offset="1" stop-color="#7956ae" stop-opacity=".02"/>
+        </linearGradient></defs>
+        <g stroke="#d7d1e2" fill="none"><path d="M10 161H450"/><path d="M10 31V161 M120 31V161 M230 31V161 M340 31V161 M450 31V161" stroke-dasharray="3 4"/></g>
+        <path d="M11 161V34.6H189.5V50.6H227.1V98.6H369.9V117.8H385.9V129H450V161Z" fill="url(#tint)"/>
+        <path d="M11 34.6H189.5V50.6H227.1V98.6H369.9V117.8H385.9V129H450" stroke="#654298" stroke-width="2.6" fill="none" stroke-linejoin="round"/>
+        <g fill="#654298" stroke="#f3f0f8" stroke-width="1.5">
+          <circle cx="11" cy="34.6" r="4.3"/><circle cx="189.5" cy="50.6" r="4.3"/><circle cx="227.1" cy="98.6" r="4.3"/>
+          <circle cx="369.9" cy="117.8" r="4.3"/><circle cx="385.9" cy="129" r="4.3"/>
+        </g>
+        <g fill="#4a2d77" font-size="16" font-weight="600">
+          <text x="10" y="23">€7.90</text><text x="196" y="39">€6.90</text><text x="238" y="88">€3.90</text>
+          <text x="361" y="137" text-anchor="end">€2.70</text><text x="450" y="118" text-anchor="end">€2.00</text>
+        </g>
+        <g fill="#615a70" font-size="15" text-anchor="middle">
+          <text x="65" y="180">1999</text><text x="175" y="180">2000</text><text x="285" y="180">2001</text><text x="395" y="180">2002</text>
+        </g>
+      </svg>
+      <a href="reconstructed.html#id=DAX_approved_european_equity_19990104">Why did we use €7.90 from January 1999?<svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></a>
+    </figure>
+  </div>
+  <section aria-labelledby="choose">
+    <div class="section-title"><h2 id="choose">Choose a fee explorer</h2><p>For a backtest, start with <strong>Reconstructed</strong>.</p></div>
+    <div class="stages">
+      <a class="stage raw" href="raw.html">
+        <div class="meta"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 3h13l6 6v16H9ZM22 3v6h6M5 8v21h18M13 14h10m-10 5h7"/></svg>20,375 records</div>
+        <h3>Raw</h3>
+        <p>Explore 13,749 dated fees, plus undated fees and supporting documents. See why we kept, edited or excluded each record.</p>
+        <span class="go"><span>Open <span class="name">raw </span>explorer</span><svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></span>
+      </a>
+      <a class="stage clean" href="cleaned.html">
+        <div class="meta"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 5h26L19 17v9l-6 3V17ZM22 23l2.5 2.5L30 19"/></svg>15,614 records</div>
+        <h3>Cleaned</h3>
+        <p>Compare 9,095 dated fees alongside undated fees and supporting documents. See what changed during review.</p>
+        <span class="go"><span>Open <span class="name">cleaned </span>explorer</span><svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></span>
+      </a>
+      <a class="stage rebuilt" href="reconstructed.html">
+        <div class="meta"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 3v25h25M8 8h7v7h7v6h7"/><circle cx="8" cy="8" r="1.5"/><circle cx="15" cy="15" r="1.5"/><circle cx="22" cy="21" r="1.5"/></svg>32,334 periods</div>
+        <h3>Reconstructed</h3>
+        <p>Choose a contract and a date to find the fee for your backtest. See how we calculated it and which sources we used.</p>
+        <span class="go"><span>Open <span class="name">reconstructed </span>explorer</span><svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></span>
+      </a>
+    </div>
+  </section>
+</main>
+<footer>
+  <span>Read the paper <a href="https://www.handelsmeisterei.de/papers/08-broker-commissions/"><em>The Archaeology of Broker Commissions</em></a></span>
+  <a href="https://raw.githubusercontent.com/handelsmeisterei/broker-commission-history/main/final_fee_schedule.csv">Download the fee schedule (CSV)<svg class="arrow" aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2v11m-5-5 5 5 5-5M3 13v4h14v-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+</footer>
+</div>
+</body>
+</html>
